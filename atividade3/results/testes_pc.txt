@@ -1,0 +1,15 @@
+Testes do quadro | 0x7E | TAM | dados | CRC-8 |
+  ok    Q1 crc8 de referencia = 0xF4
+  ok    Q2 monta_quadro: 7E 06 'CASA 1' CRC
+  ok    Q3 quadro valido aceito
+  ok    Q4 CASA->KASA detectado pelo CRC
+  ok    Q5a TAM = 0 rejeitado
+  ok    Q5b TAM = 40 rejeitado
+  ok    Q6 TAM corrompido nao e aceito
+  ok    Q7a truncado descartado por timeout
+  ok    Q7b quadro seguinte aceito
+  ok    Q8 lixo antes do flag ignorado
+  ok    Q9 dois quadros seguidos
+  ok    Q10 CASA e KASA tem o mesmo tamanho
+
+12 de 12 testes passaram

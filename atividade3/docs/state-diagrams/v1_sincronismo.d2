@@ -1,0 +1,10 @@
+direction: right
+AGUARDANDO: "AGUARDANDO\n(LED apagado)"
+TRANSMITINDO: "TRANSMITINDO\n(LED verde)\n1 mensagem por segundo"
+RECEBENDO: "RECEBENDO\n(LED azul)"
+
+AGUARDANDO -> TRANSMITINDO: "botao / envia SYNC"
+AGUARDANDO -> RECEBENDO: "SYNC recebido"
+TRANSMITINDO -> RECEBENDO: "passaram 5 s"
+RECEBENDO -> TRANSMITINDO: "passaram 5 s / envia SYNC"
+RECEBENDO -> RECEBENDO: "SYNC recebido / zera o relogio"

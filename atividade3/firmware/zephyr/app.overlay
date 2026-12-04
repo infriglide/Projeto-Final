@@ -1,0 +1,30 @@
+/* UART1 da KL25Z: o devicetree do Zephyr 4.2 so declara a UART0.
+ * Aqui criamos o no da UART1 (endereco 0x4006B000, IRQ 13, clock do barramento,
+ * bit 11 do registrador SIM_SCGC4) e ligamos nos pinos PTE0 (TX) e PTE1 (RX). */
+#include <nxp/kinetis/MKL25Z128VLK4-pinctrl.h>
+
+&pinctrl {
+	uart1_default: uart1_default {
+		group0 {
+			pinmux = <UART1_TX_PTE0>, <UART1_RX_PTE1>;
+			drive-strength = "low";
+			slew-rate = "slow";
+		};
+	};
+};
+
+/ {
+	soc {
+		uart1: uart@4006b000 {
+			compatible = "nxp,kinetis-uart";
+			reg = <0x4006b000 0x1000>;
+			interrupts = <13 0>;
+			interrupt-names = "status";
+			clocks = <&sim KINETIS_SIM_BUS_CLK 0x1034 11>;
+			current-speed = <115200>;
+			pinctrl-0 = <&uart1_default>;
+			pinctrl-names = "default";
+			status = "okay";
+		};
+	};
+};

@@ -1,0 +1,18 @@
+shape: sequence_diagram
+pc: Computador (monitor serial)
+uart: UART0 (hardware)
+isr: ISR serial_cb
+fila: Fila uart_msgq (10 x 32 B)
+main: Thread main
+
+main -> pc: "Hello! I'm your echo bot... (uart_poll_out)"
+main -> fila: "k_msgq_get(K_FOREVER), fica bloqueada"
+pc -> uart: "Oi + Enter"
+uart -> isr: "interrupcao RX (uma por byte)"
+isr -> isr: "guarda 'O' e 'i' em rx_buf"
+isr -> fila: "chegou Enter: k_msgq_put(linha, K_NO_WAIT)"
+fila -> main: "acorda com a linha"
+main -> pc: "Echo: Oi (uart_poll_out)"
+pc -> uart: "so Enter (linha vazia)"
+uart -> isr: "interrupcao RX"
+isr -> isr: "rx_buf_pos == 0, ignora"

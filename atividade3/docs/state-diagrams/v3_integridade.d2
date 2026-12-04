@@ -1,0 +1,28 @@
+direction: right
+AGUARDANDO: "AGUARDANDO\n(LED apagado)"
+TRANSMITINDO: "TRANSMITINDO\n(LED verde)\nenvia quadro 7E|TAM|dados|CRC"
+ESPERA: "ESPERA\n(LED vermelho)"
+RECEBENDO: {
+  label: "RECEBENDO (LED azul)"
+  FLAG: "espera 0x7E"
+  TAM: "le TAM"
+  DADOS: "le TAM bytes"
+  CRC: "le CRC"
+  FLAG -> TAM: "0x7E"
+  TAM -> DADOS: "1 <= TAM <= 32"
+  TAM -> FLAG: "TAM invalido / descarta (amarelo)"
+  DADOS -> CRC: "chegaram TAM bytes"
+  CRC -> FLAG: "CRC confere / mensagem OK (branco)"
+  CRC -> FLAG: "CRC errado / descarta (amarelo)"
+  DADOS -> FLAG: "50 ms sem byte / descarta truncado (amarelo)"
+}
+
+AGUARDANDO -> TRANSMITINDO: "botao e canal livre / SYNC"
+AGUARDANDO -> ESPERA: "botao e canal ocupado"
+AGUARDANDO -> RECEBENDO: "SYNC"
+TRANSMITINDO -> RECEBENDO: "5 s"
+TRANSMITINDO -> ESPERA: "byte durante TX"
+RECEBENDO -> TRANSMITINDO: "5 s e canal livre / SYNC"
+RECEBENDO -> ESPERA: "5 s e canal ocupado"
+ESPERA -> TRANSMITINDO: "fim da espera e canal livre"
+ESPERA -> RECEBENDO: "chegou SYNC ou qualquer byte"

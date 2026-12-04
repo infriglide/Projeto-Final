@@ -119,7 +119,7 @@ O mesmo firmware foi gravado nas duas placas ("Yara" e "Barbara"). Cada placa te
 
 #### T2a: colisão pelo botão (jumper) e pela tecla `b`
 
-Fizemos várias tentativas de apertar o botão das duas placas ao mesmo tempo. **Nenhuma gerou colisão.** Logs: [placa Yara](results/t2_tentativas_placa_yara.txt), [placa Barbara](results/t2_tentativas_placa_barbara.txt), [vídeo](results/t2_modo2_video.mp4).
+Fizemos várias tentativas de apertar o botão das duas placas ao mesmo tempo. **Nenhuma gerou colisão.** Logs: [placa Yara](results/t2_tentativas_placa_yara.txt), [placa Barbara](results/t2_tentativas_placa_barbara.txt), [vídeo](results/t2_tentativa_video.mp4).
 
 | Tentativa | 1º botão (ms) | 2º botão (ms) | Diferença | O 2º botão |
 |---|---|---|---|---|

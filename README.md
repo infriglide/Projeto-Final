@@ -7,7 +7,8 @@
 | Yara Joyce Moreno Rodrigues | 16905311 | [yjmoreno](https://github.com/yjmoreno) |
 | Barbara dos Santos Silva | 16164201 | [dssbarbara](https://github.com/dssbarbara) |
 
-**Repositório:** COLAR_AQUI_O_LINK_DO_REPOSITORIO
+**Repositório:** 
+https://github.com/yjmoreno/Projeto-Final-Micro-2
 
 Plataforma: FRDM-KL25Z, Zephyr 4.2 via PlatformIO (VS Code). Como somos uma dupla, usamos **duas placas ligadas ponto a ponto** pela UART1, sem barramento.
 

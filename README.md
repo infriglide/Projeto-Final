@@ -2,7 +2,7 @@
 
 **PSI Microcontroladores 2 (2026), Aulas 10 a 13**
 
-|---|---|---|
+
 | INGRID BEATRIZ ARAUJO DE OLIVEIRA| 14579120
 
 |GIOVANNA  |  NUSP

@@ -3,10 +3,13 @@
 **PSI Microcontroladores 2 (2026), Aulas 10 a 13**
 
 |---|---|---|
-| INGRID BEATRIZ ARAUJO DE OLIVEIRA| 14579120 | [infriglide](https://github.com/infriglide) |
-|GIOVANNA  |  NUSP|USUARIO GIT  |
-|GEAN  |  NUSP|USUARIO GIT  |
-|ISAAK  |  NUSP|USUARIO GIT  |
+| INGRID BEATRIZ ARAUJO DE OLIVEIRA| 14579120
+
+|GIOVANNA  |  NUSP
+
+|GEAN  |  NUSP|
+
+|ISAAK  |  NUSP|
 
 
 **Repositório:** 

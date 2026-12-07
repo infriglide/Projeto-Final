@@ -4,7 +4,10 @@
 
 |---|---|---|
 | INGRID BEATRIZ ARAUJO DE OLIVEIRA| 14579120 | [infriglide](https://github.com/infriglide) |
-|  |  |  |
+|GIOVANNA  |  NUSP|USUARIO GIT  |
+|GEAN  |  NUSP|USUARIO GIT  |
+|ISAAK  |  NUSP|USUARIO GIT  |
+
 
 **Repositório:** 
 https://github.com/infriglide/Projeto-Final

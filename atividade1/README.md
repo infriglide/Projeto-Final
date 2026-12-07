@@ -1,6 +1,6 @@
 # Atividade 1: Controle de LEDs pela UART
 
-Esta atividade foi feita antes da formação da dupla final, em duas duplas diferentes. As duas versões estão aqui, com os créditos, e comparamos as escolhas de projeto de cada uma.
+Esta atividade foi feita antes da formação da dupla final, em duas duplas diferentes. As duas versões estão aqui, com os créditos, e comparamos as escolhas de projeto de cada uma. ATENÇÃO: ESTA IGUAL DA YARA E BARABARA DEVIDO AO FATO DAS DUPLAS TEREM SIDO TROCADAS E PERMANECIDO COM O MESMO ATIVIDADE 10.
 
 | Pasta | Autoria | Repositório original |
 |---|---|---|

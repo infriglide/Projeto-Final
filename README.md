@@ -50,6 +50,10 @@ Projeto-Final/
 | Pasta | O que contém |
 |---|---|
 | `atividade1/` | Recepção serial por interrupção e fila, com quadros de 6 bytes para controlar os LEDs RGB |
+`Aula_12/diagramas/` | Diagramas de transição de estados das versões 1, 2 e 3 |
+| `Aula_12/MODO_1/` | Sincronismo por botão e divisão de tempo em slots (TDMA) |
+| `Aula_12/MODO_2/` | MODO 1 + carrier sense e detecção de colisão com backoff |
+| `Aula_12/MODO_3/` | MODO 2 + verificação de integridade com tamanho e CRC-8 |
 
 
 ## Arquitetura do Protocolo (Aula_12)

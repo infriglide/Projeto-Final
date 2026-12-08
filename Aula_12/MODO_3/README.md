@@ -64,10 +64,14 @@ Um toque no botão cortou o quadro 6 da placa 0. A placa 0 registrou
 Estão em /results
 
 Video do teste CT1 PLACA 0:
-
+https://drive.google.com/file/d/1W3pgalTM3pe8kXsMrBTcIIvFNUmrsAQs/view?usp=drive_link
 
 
 VÍdeo do teste CT3 Caractere removido:
+https://drive.google.com/file/d/1t9DBETtiSPFNUYWCGRu63_X76EoRTaK_/view?usp=drive_link
+
+Vídeo CT3 Caractere removido:
+https://drive.google.com/file/d/1Pg-zFUB3alTmKrTetpkoiX8pDL9IWtRi/view?usp=drive_link
 
 
 

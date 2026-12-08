@@ -8,10 +8,19 @@
  *   3 placas: anel 0 -> 1 -> 2 -> 0 (TX no RX da próxima) + GND
  *
  * "Botão": encostar um jumper do D3 (PTA12) no GND, em qualquer placa.
- * Essa placa sincroniza e envia SYN SYN pela UART; quem recebe
- * sincroniza e repassa, então todas partem do mesmo instante.
+ * Essa placa envia SYN SYN <origem> pela UART; quem recebe repassa
+ * (sem alterar a origem), então todas ficam sabendo quem apertou.
  *
- * Esquema de tempo (TDMA): slots de 5 s, o slot k é da placa PLACA_ID == k.
+ * Troca de vez: SÓ pelo botão. O primeiro toque dá a vez à placa 0 e
+ * cada toque seguinte passa a vez para a próxima (0 -> 1 -> 2 -> 0).
+ * Não existe troca automática por tempo.
+ *
+ * Colisão de botões: cada placa abre uma janela de COLISAO_JANELA_MS
+ * quando ouve o primeiro aviso (ou aperta o próprio botão) e anota as
+ * origens vistas. Ao fim da janela:
+ *   1 origem        -> a vez avança normalmente
+ *   2 ou 3 origens  -> COLISÃO (LED vermelho em todas), a vez NÃO avança
+ * Cobre: 1+2, 2+3, 3+1 e 1+2+3 apertando juntas.
  *
  * Quadro (MODO 1 e 2): STX | origem | dados... | ETX
  * Quadro (MODO 3):     STX | origem | tamanho | dados[tamanho] | CRC-8 | ETX
@@ -19,8 +28,9 @@
  * LEDs da própria placa:
  *   azul piscando  -> aguardando sincronismo
  *   branco         -> acabou de sincronizar
- *   verde          -> slot de transmissão desta placa
+ *   verde          -> vez de transmissão desta placa
  *   pulso azul     -> quadro recebido OK
+ *   amarelo        -> canal ocupado, transmissão adiada (MODO >= 2)
  *   vermelho       -> colisão detectada (MODO >= 2)
  *   magenta        -> falha de integridade (MODO 3)
  *
@@ -37,8 +47,8 @@
 
 #include "config.h"
 
-#ifndef SYNC_IGNORA_MS
-#define SYNC_IGNORA_MS 500
+#ifndef COLISAO_JANELA_MS
+#define COLISAO_JANELA_MS 600   /* botões dentro dessa janela = colisão */
 #endif
 
 /* Montagem só com jumpers: sem eco no barramento */
@@ -48,7 +58,6 @@
 #define STX 0x02
 #define ETX 0x03
 #define SYN 0x16
-#define CICLO_MS (NUM_PLACAS * SLOT_MS)
 
 /* ------------------------------------------------------------------ */
 /* Hardware                                                             */
@@ -71,12 +80,18 @@ static volatile uint32_t ultimo_botao_ms;
 static volatile bool botao_pendente;
 
 /* Estado do protocolo (só a thread principal mexe) */
-static uint32_t t0_ms, ultimo_sync_ms;
+static int slot_atual;            /* de quem é a vez agora */
 static bool sincronizado;
 static int slot_anterior = -1;
 static uint8_t syn_seguidos;
+static bool esperando_origem;     /* depois de SYN SYN vem o byte de origem */
 
-static uint32_t ate_ok, ate_colisao, ate_erro, ate_sync;
+/* Janela de detecção de colisão de botões */
+static bool janela_ativa;
+static uint32_t janela_fim;
+static uint8_t origens;           /* bit k = placa k apertou/avisou */
+
+static uint32_t ate_ok, ate_colisao, ate_erro, ate_sync, ate_ocupado;
 static uint16_t uid;
 
 static inline bool ainda(uint32_t ate, uint32_t agora)
@@ -176,17 +191,24 @@ static void atualizar_leds(bool meu_slot, uint32_t agora)
 {
 	bool r = false, g = false, b = false;
 
-	if (!sincronizado) {
+	if (ainda(ate_colisao, agora)) {
+		r = true;                         /* vermelho: colisão */
+	} else if (!sincronizado) {
 		b = ((agora / 500) % 2) == 0;
 	} else if (ainda(ate_sync, agora)) {
-		r = g = b = true;
+		r = g = b = true;                 /* branco: sincronizou */
 	} else if (ainda(ate_erro, agora)) {
-		r = b = true;
-	} else if (ainda(ate_colisao, agora)) {
-		r = true;
+		r = b = true;                     /* magenta: integridade */
+	} else if (ainda(ate_ocupado, agora)) {
+		r = g = true;                     /* amarelo: canal ocupado */
 	} else {
 		g = meu_slot;
-		b = ainda(ate_ok, agora);
+#if MODO == 1
+		/* MODO 1: verde = minha vez, azul fixo = esperando a minha vez */
+		b = !meu_slot;
+#else
+		b = ainda(ate_ok, agora);         /* pulso azul: quadro recebido OK */
+#endif
 	}
 
 	LIGA(led_verm, r);
@@ -245,7 +267,7 @@ static size_t montar_quadro(uint8_t *q, uint32_t seq)
 /* 0 = enviado, -1 = colisão, -2 = canal ocupado */
 static int transmitir(const uint8_t *q, size_t n)
 {
-#if MODO >= 2
+#if MODO >= 2 && !TESTE_COLISAO
 	/* Ouvir antes de falar */
 	if ((k_uptime_get_32() - ultimo_rx_ms) < CANAL_LIVRE_MS) {
 		return -2;
@@ -266,13 +288,25 @@ static int transmitir(const uint8_t *q, size_t n)
 			return -1;
 		}
 #elif MODO >= 2
-		/* jumpers: se chegou byte enquanto transmito, a outra placa
-		 * também está transmitindo -> colisão */
+		/* jumpers: espera o byte sair de verdade e dá tempo de um byte
+		 * da outra placa chegar. Se chegou algo enquanto transmito, a
+		 * outra placa também está transmitindo -> colisão */
+		while (!(UART2->S1 & UART_S1_TC_MASK)) {
+		}
+		k_busy_wait(300);
 		if (rx_contador != contador_antes) {
 			return -1;
 		}
 #endif
 	}
+
+#if MODO >= 2 && !ECO_NO_BARRAMENTO
+	/* cobre o último byte: espera um pouco e confere de novo */
+	k_busy_wait(2000);
+	if (rx_contador != contador_antes) {
+		return -1;
+	}
+#endif
 
 #if ECO_NO_BARRAMENTO && MODO < 2
 	k_msleep(5);
@@ -391,34 +425,82 @@ static void rx_byte(uint8_t c, uint32_t agora)
 /* ------------------------------------------------------------------ */
 /* Sincronismo                                                          */
 /* ------------------------------------------------------------------ */
-static void sincronizar(uint32_t agora, const char *origem)
+static void avancar_vez(uint32_t agora)
 {
-	t0_ms = agora;
-	ultimo_sync_ms = agora;
-	sincronizado = true;
-	slot_anterior = -1;
+	if (!sincronizado) {
+		sincronizado = true;
+		slot_atual = 0;                               /* primeiro toque: vez da placa 0 */
+	} else {
+		slot_atual = (slot_atual + 1) % NUM_PLACAS;   /* cada toque avança a vez */
+	}
+
+	slot_anterior = -1;               /* força o tratamento da troca no main */
 	rx_reset();
 	ate_sync = agora + LED_SYNC_MS;
 
-	/* avisa (ou repassa) para a próxima placa */
-	uart2_putc(SYN);
-	uart2_putc(SYN);
+	printk("[SYNC] vez da placa %d\n", slot_atual);
+}
 
-	printk("[SYNC] %s (t0 = %u ms)\n", origem, (unsigned)agora);
+/* Anota que a placa 'origem' apertou o botão. Se for novidade, repassa
+ * o aviso para a próxima placa. A decisão (avançar ou colisão) sai no
+ * fim da janela, no main. */
+static void registrar_sync(uint8_t origem, uint32_t agora)
+{
+	if (origens & BIT(origem)) {
+		return;                       /* já sei dessa origem */
+	}
+
+	if (!janela_ativa) {
+		janela_ativa = true;
+		janela_fim = agora + COLISAO_JANELA_MS;
+		origens = 0;
+	}
+	origens |= BIT(origem);
+
+	uart2_putc(SYN);
+	uart2_putc(SYN);
+	uart2_putc((uint8_t)('0' + origem));
+
+	printk("[SYNC] aviso da placa %d\n", origem);
+}
+
+static void fechar_janela(uint32_t agora)
+{
+	janela_ativa = false;
+
+	if (__builtin_popcount(origens) >= 2) {
+		ate_colisao = agora + LED_COLISAO_MS;
+		printk("[SYNC] COLISAO de botoes (origens 0x%02X), vez nao muda\n",
+		       origens);
+	} else {
+		avancar_vez(agora);
+	}
+	origens = 0;
 }
 
 static void processar_byte(uint8_t c, uint32_t agora)
 {
-	if (c == SYN && est == P_STX) {
-		if (++syn_seguidos >= 2) {
-			syn_seguidos = 0;
-			if (!sincronizado || (agora - ultimo_sync_ms) > SYNC_IGNORA_MS) {
-				sincronizar(agora - 2, "SYN recebido pela UART");
-			}
+	if (esperando_origem) {
+		esperando_origem = false;
+		syn_seguidos = 0;
+		if (c >= '0' && c < (uint8_t)('0' + NUM_PLACAS) &&
+		    (c - '0') != PLACA_ID) {   /* origem == eu: eco, ignora */
+			registrar_sync((uint8_t)(c - '0'), agora);
 		}
 		return;
 	}
-	syn_seguidos = 0;
+
+	/* SYN SYN vale mesmo no meio de um quadro cortado */
+	if (c == SYN) {
+		if (++syn_seguidos >= 2) {
+			syn_seguidos = 0;
+			rx_reset();
+			esperando_origem = true;
+			return;
+		}
+	} else {
+		syn_seguidos = 0;
+	}
 
 	if (sincronizado) {
 		rx_byte(c, agora);
@@ -453,8 +535,9 @@ void main(void)
 
 	uart2_init(9600);
 
-	printk("\n=== Aula12 | placa %d de %d | MODO %d | UID %04X ===\n",
-	       PLACA_ID, NUM_PLACAS, MODO, uid);
+	printk("\n=== Aula12 | placa %d de %d | MODO %d | UID %04X%s ===\n",
+	       PLACA_ID, NUM_PLACAS, MODO, uid,
+	       TESTE_COLISAO ? " | TESTE_COLISAO" : "");
 	printk("Encoste o jumper do D3 no GND para sincronizar...\n");
 
 	uint32_t seq = 0, proximo_tx = 0;
@@ -470,14 +553,18 @@ void main(void)
 			k_msleep(30);
 			if (gpio_pin_get(botao.port, botao.pin) == 1) {
 				agora = k_uptime_get_32();
-				sincronizar(agora, "botao (D3 no GND)");
+				printk("[BOTAO] D3 no GND\n");
+				registrar_sync(PLACA_ID, agora);
 			}
 		}
 
+		/* fim da janela: avança a vez ou acusa colisão */
+		if (janela_ativa && !ainda(janela_fim, agora)) {
+			fechar_janela(agora);
+		}
+
 		if (sincronizado) {
-			uint32_t pos = (agora - t0_ms + DESVIO_MS) % CICLO_MS;
-			int slot = (int)(pos / SLOT_MS);
-			uint32_t resta = SLOT_MS - (pos % SLOT_MS);
+			int slot = slot_atual;
 			meu_slot = (slot == PLACA_ID);
 
 			if (slot != slot_anterior) {
@@ -492,8 +579,7 @@ void main(void)
 				}
 			}
 
-			if (meu_slot && resta > GUARDA_MS &&
-			    (int32_t)(agora - proximo_tx) >= 0) {
+			if (meu_slot && (int32_t)(agora - proximo_tx) >= 0) {
 				uint8_t q[MAX_PAYLOAD + 6];
 				size_t n = montar_quadro(q, seq);
 				int r = transmitir(q, n);
@@ -512,6 +598,7 @@ void main(void)
 						printk("[TX] COLISAO no quadro %u (tentativa %d)\n",
 						       (unsigned)seq, tentativas);
 					} else {
+						ate_ocupado = agora + LED_OCUPADO_MS;
 						printk("[TX] canal ocupado, quadro %u (tentativa %d)\n",
 						       (unsigned)seq, tentativas);
 					}

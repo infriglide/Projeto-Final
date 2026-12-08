@@ -122,15 +122,26 @@ Como o Zephyr 2.7 do PlatformIO não expõe a **UART2** no *devicetree* da KL25Z
 
 **PRIMEIRO TESTE**
 - Mudanças de LEDs porém automáticas, ainda em esboço.
-- VIDEO
+
+https://github.com/user-attachments/assets/16fa41f0-ea9d-4a49-93a6-b434fcdb4da7
+
 
 **SEGUNDO TESTE**
 - Acionamento com botão, porém funcionamento é automático e as duas placas que estão sem uso não aparece nada.
-- VIDEO
+
+https://github.com/user-attachments/assets/89cf1d94-6386-47e7-97f4-8534e4f55577
+
+https://github.com/user-attachments/assets/e131f974-5479-4709-acff-0d4efdc6de70 
+
+
+
 
 **TERCEIRO TESTE**
 - Oficial. Funcionamento pleno para cada acionamento de botão.
-- VIDEO
+
+https://github.com/user-attachments/assets/257fd929-bdc5-4aaf-9f98-12e1ccbf82a5
+
+
 
 ### Prints do terminal 
 - imagem terminal

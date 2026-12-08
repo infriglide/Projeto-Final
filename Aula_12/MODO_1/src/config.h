@@ -10,11 +10,17 @@
 #endif
 
 #ifndef MODO
-#define MODO 1                 /* 1 = sync, 2 = +colisão, 3 = +integridade */
+#define MODO 3                 /* 1 = sync, 2 = +colisão, 3 = +integridade */
 #endif
 
 #ifndef TESTE_CORROMPER
 #define TESTE_CORROMPER 0      /* 0 = normal, 1 = altera conteúdo, 2 = remove byte */
+#endif
+
+/* 1 = não ouve o canal antes de falar (só para demonstrar a colisão).
+ * Gravar nas DUAS placas que vão transmitir no mesmo slot. */
+#ifndef TESTE_COLISAO
+#define TESTE_COLISAO 0
 #endif
 
 /* 0 = só jumpers (TX de uma no RX da próxima)
@@ -44,5 +50,6 @@
 #define LED_ERRO_MS          800
 #define LED_COLISAO_MS       600
 #define LED_SYNC_MS          300
+#define LED_OCUPADO_MS       300
 
 #endif

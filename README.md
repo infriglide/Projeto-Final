@@ -152,65 +152,15 @@ https://github.com/user-attachments/assets/115ea4f0-daa7-420e-b8ba-73a9fe6d2aa9
 https://github.com/user-attachments/assets/fc85b0af-5cd6-4ff7-9c51-f69e5cbbfa70
 
  
-Integridade
-
+## Integridade
 
 Provas e detalhamento maior podem ser encontradas em Results do Modo 3 da pasta Aula 12:
-
-
-Comunicação entre placas FRDM-KL25Z pela UART2, com troca de vez por botão,
+- Comunicação entre placas FRDM-KL25Z pela UART2, com troca de vez por botão,
 detecção de colisão e verificação de integridade das mensagens. Zephyr + PlatformIO.
 
-## Hardware
-
-| Sinal | Pino KL25Z | Conector |
-|---|---|---|
-| UART2 TX | PTD3 | D12 |
-| UART2 RX | PTD4 | D2 |
-| Botão (jumper para o GND) | PTA12 | D3 |
-
-- UART entre as placas: 9600 baud. Monitor serial (USB): 115200 baud.
-- 2 placas: TX de uma no RX da outra (cruzado) + GND comum.
-- 3 placas, em anel: D12 da placa 0 → D2 da placa 1, D12 da placa 1 → D2 da placa 2,
-  D12 da placa 2 → D2 da placa 0, + GND comum.
-- "Apertar o botão" = encostar o jumper do D3 no GND.
-
-## Modos (`MODO` em `config.h`)
-
-| Modo | O que faz |
-|---|---|
-| 1 | Sincronismo por botão: cada toque passa a vez para a próxima placa |
-| 2 | + detecção de colisão (botões quase simultâneos e canal ocupado com backoff) |
-| 3 | + verificação de integridade (tamanho + CRC-8 + timeout entre bytes) |
-
-Cada modo tem seu README com diagrama de estados, testes e resultados.
-
-## Configuração (`config.h`)
-
-| Parâmetro | Valor | Função |
-|---|---|---|
-| `PLACA_ID` | 0, 1 ou 2 | Slot da placa |
-| `NUM_PLACAS` | 2 ou 3 | Número de placas no rodízio |
-| `MODO` | 1, 2 ou 3 | Funcionalidades ativas |
-| `TESTE_CORROMPER` | 0, 1 ou 2 | Normal, altera conteúdo, remove um byte (só MODO 3) |
-| `TESTE_COLISAO` | 0 ou 1 | 1 = transmite sem ouvir o canal (demonstração) |
-| `COLISAO_JANELA_MS` | 600 | Toques dentro dessa janela contam como colisão |
-| `TX_PERIODO_MS` | 1000 | Intervalo entre quadros |
-
-Valores passados por `build_flags` no `platformio.ini` têm prioridade sobre o `config.h`.
+`Uso de IA: A Inteligência Artificial foi utilizada como fator de apoio durante a execução da atividade, como auxilio para correção de falhas no código e veículo de informação para tirarmos dúvidas durante o processo. As IA's usadas foram: Gemini AI, Claude e Copilot.   ` 
 
 
-## LEDs
-
-| Cor | Significado |
-|---|---|
-| Azul piscando | Aguardando sincronismo ou a própria vez |
-| Branco rápido | Troca de vez |
-| Verde | Minha vez (transmitindo) |
-| Pulso azul | Quadro recebido OK |
-| Amarelo | Canal ocupado, transmissão adiada (MODO ≥ 2) |
-| Vermelho | Colisão detectada (MODO ≥ 2) |
-| Magenta | Falha de integridade (MODO 3) |
 
 
 

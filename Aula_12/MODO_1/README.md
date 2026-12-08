@@ -55,8 +55,13 @@ Arquivos em `results/`.
 
 ### Vídeo
 
-(adicionar)
+
+https://github.com/user-attachments/assets/94db5ab3-e1ec-4812-a920-a7635cd5e93e
+
+
+
 
 ### Print do serial monitor
 
-(adicionar)
+<img width="1309" height="553" alt="placa1_2_modo1 (1)" src="https://github.com/user-attachments/assets/fc261259-c322-451e-904c-fb261c3da7ef" />
+<img width="642" height="404" alt="placa1_modo1 (1)" src="https://github.com/user-attachments/assets/f961c104-42e1-42d4-b859-4759052b9ca6" />

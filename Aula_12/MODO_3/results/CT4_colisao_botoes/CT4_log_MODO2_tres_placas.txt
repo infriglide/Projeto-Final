@@ -1,0 +1,17 @@
+Colisao de botoes com 3 placas (MODO 2) - placa 2 (COM8, UID 6861)
+Origens: 0x07 = placas 0, 1 e 2; 0x06 = placas 1 e 2.
+
+[BOTAO] D3 no GND
+[SYNC] aviso da placa 2
+[SYNC] aviso da placa 1
+[SYNC] aviso da placa 0
+[SYNC] COLISAO de botoes (origens 0x07), vez nao muda
+[BOTAO] D3 no GND
+[SYNC] aviso da placa 2
+[SYNC] aviso da placa 1
+[SYNC] COLISAO de botoes (origens 0x06), vez nao muda
+[BOTAO] D3 no GND
+[SYNC] aviso da placa 2
+[SYNC] aviso da placa 1
+[SYNC] aviso da placa 0
+[SYNC] COLISAO de botoes (origens 0x07), vez nao muda

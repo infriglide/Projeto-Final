@@ -1,0 +1,55 @@
+CT2 - placa 1 (transmissora), COM9, UID 7F1D
+Os quadros corrompidos tem o mesmo tamanho dos bons (15 e 16 bytes).
+
+=== Aula12 | placa 1 de 2 | MODO 3 | UID 7F1D ===
+Encoste o jumper do D3 no GND para sincronizar...
+[SYNC] aviso da placa 0
+[SYNC] vez da placa 0
+[SLOT 0] recepcao
+[RX] OK de 0: "P0 #1 68D6"
+[RX] OK de 0: "P0 #2 68D6"
+[RX] OK de 0: "P0 #3 68D6"
+[RX] OK de 0: "P0 #4 68D6"
+[RX] OK de 0: "P0 #5 68D6"
+[RX] OK de 0: "P0 #6 68D6"
+[SYNC] aviso da placa 0
+[SYNC] vez da placa 1
+[SLOT 1] TRANSMISSAO
+[TX] quadro 0 enviado (15 bytes)
+[TX] quadro 1 enviado (15 bytes)
+[TX] quadro 2 enviado (15 bytes)
+[TX] quadro 3 enviado (15 bytes)
+[TX] quadro 4 enviado (15 bytes)
+[TX] quadro 5 enviado (15 bytes)
+[TX] quadro 6 enviado (15 bytes)
+[TX] quadro 7 enviado (15 bytes)
+[TX] quadro 8 enviado (15 bytes)
+[TX] quadro 9 enviado (15 bytes)
+[TX] quadro 10 enviado (16 bytes)
+[TX] quadro 11 enviado (16 bytes)
+[TX] quadro 12 enviado (16 bytes)
+[TX] quadro 13 enviado (16 bytes)
+[TX] quadro 14 enviado (16 bytes)
+[TX] quadro 15 enviado (16 bytes)
+[TX] quadro 16 enviado (16 bytes)
+[TX] quadro 17 enviado (16 bytes)
+[SYNC] aviso da placa 0
+[SYNC] vez da placa 0
+[SLOT 0] recepcao
+[SYNC] aviso da placa 0
+[RX] OK de 0: "P0 #8 68D6"
+[SYNC] vez da placa 1
+[SLOT 1] TRANSMISSAO
+[TX] quadro 18 enviado (16 bytes)
+[TX] quadro 19 enviado (16 bytes)
+[TX] quadro 20 enviado (16 bytes)
+[TX] quadro 21 enviado (16 bytes)
+[TX] quadro 22 enviado (16 bytes)
+[TX] quadro 23 enviado (16 bytes)
+[TX] quadro 24 enviado (16 bytes)
+[TX] quadro 25 enviado (16 bytes)
+[TX] quadro 26 enviado (16 bytes)
+[TX] quadro 27 enviado (16 bytes)
+[TX] quadro 28 enviado (16 bytes)
+[TX] quadro 29 enviado (16 bytes)
+[TX] quadro 30 enviado (16 bytes)

@@ -1,0 +1,19 @@
+Colisao real durante a transmissao - placa 0 (COM10, UID 68D6)
+
+=== Aula12 | placa 0 de 2 | MODO 3 | UID 68D6 ===
+[BOTAO] D3 no GND
+[SYNC] aviso da placa 0
+[SYNC] vez da placa 0
+[SLOT 0] TRANSMISSAO
+[TX] quadro 0 enviado (15 bytes)
+[TX] quadro 1 enviado (15 bytes)
+[TX] quadro 2 enviado (15 bytes)
+[TX] quadro 3 enviado (15 bytes)
+[TX] quadro 4 enviado (15 bytes)
+[TX] quadro 5 enviado (15 bytes)
+[BOTAO] D3 no GND
+[SYNC] aviso da placa 0
+[TX] COLISAO no quadro 6 (tentativa 1)
+[TX] quadro 6 enviado (15 bytes)
+[SYNC] vez da placa 1
+[SLOT 1] recepcao

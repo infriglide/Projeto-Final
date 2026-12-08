@@ -1,0 +1,41 @@
+CT2 - repeticao (mesmo firmware placa1_corrompe_conteudo), placa 2, COM8
+Mesmos valores de CRC da primeira execucao: comportamento reproduzivel.
+
+[SYNC] vez da placa 1
+[SLOT 1] recepcao
+[RX] OK de 1: "P1 #0 7F1D"
+[RX] CRC recebido A2, calculado CA
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #2 7F1D"
+[RX] CRC recebido F0, calculado 98
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #4 7F1D"
+[RX] CRC recebido 06, calculado 6E
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #6 7F1D"
+[RX] CRC recebido 54, calculado 3C
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #8 7F1D"
+[RX] CRC recebido ED, calculado 85
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #10 7F1D"
+[RX] CRC recebido FB, calculado E4
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #12 7F1D"
+[RX] CRC recebido A9, calculado B6
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #14 7F1D"
+[RX] CRC recebido 5F, calculado 40
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #16 7F1D"
+[RX] CRC recebido 0D, calculado 12
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #18 7F1D"
+[RX] CRC recebido B4, calculado AB
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #20 7F1D"
+[RX] CRC recebido 9D, calculado 82
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #22 7F1D"
+[RX] CRC recebido CF, calculado D0
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)

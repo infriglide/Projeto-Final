@@ -1,0 +1,17 @@
+Colisao real durante a transmissao - placa 1 (COM9, UID 7F1D)
+O quadro 6 cortado foi rejeitado (timeout) e a retransmissao foi aceita.
+
+=== Aula12 | placa 1 de 2 | MODO 3 | UID 7F1D ===
+[SYNC] aviso da placa 0
+[SYNC] vez da placa 0
+[SLOT 0] recepcao
+[RX] OK de 0: "P0 #1 68D6"
+[RX] OK de 0: "P0 #2 68D6"
+[RX] OK de 0: "P0 #3 68D6"
+[RX] OK de 0: "P0 #4 68D6"
+[RX] OK de 0: "P0 #5 68D6"
+[SYNC] aviso da placa 0
+[RX] ERRO de integridade: quadro incompleto (timeout)
+[RX] OK de 0: "P0 #6 68D6"
+[SYNC] vez da placa 1
+[SLOT 1] TRANSMISSAO

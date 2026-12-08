@@ -1,0 +1,10 @@
+CT3 - caractere removido (placa1_corrompe_tamanho): PENDENTE
+
+- A primeira gravacao falhou: "Please specify upload_port" (drive da placa nao encontrado).
+- O log obtido depois repetiu o CT2 (mesmos CRC A2/CA, F0/98...) e a placa 1 enviou
+  todos os quadros com 15/16 bytes: o firmware de corromper tamanho nao foi gravado.
+- O video desta pasta mostra so a placa 0 (COM10) transmitindo normalmente.
+
+Para concluir: gravar placa1_corrompe_tamanho com --upload-port (ou arrastar o
+firmware.bin para o drive), e registrar os monitores da placa 1 (quadros impares com
+1 byte a menos) e da placa 2 (alterna OK e ERRO de integridade).

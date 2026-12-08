@@ -49,7 +49,11 @@ Arquivos em `results/`.
 
 ### Vídeo
 
-(adicionar)
+
+
+https://github.com/user-attachments/assets/27f57570-a1f9-4fcf-9b93-4c9a9dc3e94a
+
+
 
 ### Print do serial monitor
 

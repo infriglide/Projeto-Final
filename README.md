@@ -8,8 +8,8 @@
 | :--- | :--- | :--- |
 | Ingrid Beatriz Araujo de Oliveira | 14579120 | [@infriglide](https://github.com/infriglide) |
 | Giovanna Cristina de Santana | 17892651 | [@giovannasantt](https://github.com/giovannasantt) |
-| Gean Santos Oliveira | 17930166 | [PREENCHER: @github] |
-| Isaak [PREENCHER: Sobrenome] | [PREENCHER: NUSP] | [PREENCHER: @github] |
+| Gean Santos Oliveira | 17930166 | [@geanoliveira07_ux](https://github.com/geanoliveira07_ux) |
+| Isaak Enrick Nunes Guimarães da Silva | 17837954 | [PREENCHER: @github] |
 
 ---
 

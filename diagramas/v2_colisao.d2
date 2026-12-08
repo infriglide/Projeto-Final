@@ -1,0 +1,27 @@
+direction: right
+title: "V2 - Sincronismo + detecção de colisão" {near: top-center; shape: text}
+
+espera: "AGUARDANDO SYNC\nazul piscando"
+rx: "RECEBENDO\npulso azul por quadro"
+tx: "SLOT DE TX" {
+  ouvir: "OUVIR CANAL\n(nada recebido há 15 ms?)"
+  enviar: "ENVIAR BYTE\n+ ler eco"
+  backoff: "BACKOFF\n20-150 ms aleatório"
+  colisao: "COLISÃO\nLED vermelho"
+  aguardar: "AGUARDAR 1 s\nLED verde"
+
+  ouvir -> enviar: "canal livre"
+  ouvir -> backoff: "canal ocupado"
+  enviar -> enviar: "eco == byte"
+  enviar -> aguardar: "ETX enviado"
+  enviar -> colisao: "eco != byte ou sem eco"
+  colisao -> backoff
+  backoff -> ouvir: "tentativa < 3"
+  backoff -> aguardar: "3 tentativas / desiste"
+  aguardar -> ouvir: "1 s"
+}
+
+espera -> tx: "botão & PLACA_ID == 0"
+espera -> rx: "botão & PLACA_ID != 0"
+tx -> rx: "fim do slot"
+rx -> tx: "início do slot da placa"

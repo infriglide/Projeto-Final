@@ -1,0 +1,15 @@
+direction: right
+title: "V1 - Sincronismo por botão (3 placas, slots de 5 s)" {near: top-center; shape: text}
+
+espera: "AGUARDANDO SYNC\nLED azul piscando"
+tx: "TRANSMITINDO\n(slot == PLACA_ID)\nLED verde"
+rx: "RECEBENDO\n(outros slots)\npulso azul por quadro"
+
+espera -> tx: "botão & PLACA_ID == 0"
+espera -> rx: "botão & PLACA_ID != 0"
+tx -> rx: "fim do slot (5 s)"
+rx -> tx: "início do slot da placa"
+tx -> tx: "1 s / envia quadro"
+rx -> rx: "quadro recebido"
+tx -> tx: "botão / ressincroniza (t0 = agora)"
+rx -> rx: "botão / ressincroniza (t0 = agora)"

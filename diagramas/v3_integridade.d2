@@ -1,0 +1,33 @@
+direction: right
+title: "V3 - Sincronismo + colisão + integridade (tamanho + CRC-8)" {near: top-center; shape: text}
+
+espera: "AGUARDANDO SYNC\nazul piscando"
+tx: "SLOT DE TX\n(ouvir, enviar com eco,\nbackoff - ver V2)\nLED verde"
+rx: "SLOT DE RX" {
+  stx: "ESPERA STX"
+  orig: "ORIGEM"
+  tam: "TAMANHO"
+  dados: "DADOS\n(lê 'tamanho' bytes)"
+  crc: "CRC"
+  etx: "ETX + VERIFICA CRC"
+  ok: "QUADRO OK\npulso azul"
+  erro: "ERRO DE INTEGRIDADE\nLED magenta"
+
+  stx -> orig: "0x02"
+  orig -> tam
+  tam -> dados: "1..32"
+  tam -> erro: "0 ou > 32"
+  dados -> crc: "n == tamanho"
+  crc -> etx
+  etx -> ok: "ETX & CRC confere"
+  etx -> erro: "CRC difere"
+  etx -> erro: "não é ETX"
+  dados -> erro: "timeout 30 ms\n(quadro incompleto)"
+  ok -> stx
+  erro -> stx
+}
+
+espera -> tx: "botão & PLACA_ID == 0"
+espera -> rx: "botão & PLACA_ID != 0"
+tx -> rx: "fim do slot"
+rx -> tx: "início do slot da placa"

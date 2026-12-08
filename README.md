@@ -1,56 +1,84 @@
-# Projeto Final: Comunicação UART, Sincronismo, Colisão e Integridade
+# Aula12 – Sincronismo, Detecção de Colisão e Integridade (UART)
 
-**PSI Microcontroladores 2 (2026), Aulas 10 a 13**
+3 placas FRDM-KL25Z, Zephyr + PlatformIO, UART2 em **PTD3 (TX)** e **PTD4 (RX)**, GND comum.
 
-| Integrante | Nº USP | GitHub |
-| :--- | :--- | :--- |
-| Ingrid Beatriz Araujo de Oliveira | 14579120 | [@infriglide](https://github.com/infriglide) |
-| Giovanna Cristina de Santana | 17892651 | [@giovannasantt](https://github.com/giovannasantt) |
-| Gean Santos Oliveira | 17930166 | [PREENCHER: @github] |
-| Isaak [PREENCHER: Sobrenome] | [PREENCHER: NUSP] | [PREENCHER: @github] |
+## Montagem
 
-**Repositório:** https://github.com/infriglide/Projeto-Final
+**Barramento (recomendado, `ECO_NO_BARRAMENTO = 1`)**
+- Um fio de barramento com resistor de pull-up de 4,7 kΩ para 3,3 V.
+- Em cada placa: PTD4 direto no barramento; PTD3 ligado por um diodo (1N4148) com o **cátodo no PTD3** e o ânodo no barramento.
+- Nunca ligue os PTD3 diretamente entre si: quando duas placas transmitem bits diferentes, uma saída força nível alto contra outra em nível baixo.
+- Cada placa ouve o próprio eco, o que permite detectar colisão comparando byte a byte.
 
-**Plataforma:** FRDM-KL25Z, Zephyr via PlatformIO (VS Code). Como somos um grupo de 4 integrantes, montamos a comunicação entre 3 placas ligadas em anel (e 2 placas cruzadas ponto a ponto nos testes de colisão) utilizando a UART2 (PTD3 / PTD4) e GND comum.
+**Botão de sincronismo**: um único botão entre uma linha comum e o GND; a linha vai ao **PTA12** (D3) das três placas, que usam pull-up interno.
 
----
+## LEDs
 
-## Atividades
+| LED | Significado |
+|---|---|
+| Azul piscando | aguardando botão |
+| Branco (rápido) | acabou de sincronizar |
+| Verde | slot de transmissão desta placa |
+| Pulso azul | quadro recebido OK |
+| Vermelho | colisão detectada |
+| Magenta | falha de integridade |
 
-| # | Atividade | O que foi feito | Pasta |
-| :--- | :--- | :--- | :--- |
-| 1 | Controle de LEDs pela UART | Pacote de 6 bytes (`ID, R, G, B, ação, XOR`) recebido por interrupção e fila (`K_MSGQ`). Comparamos as versões feitas pelos integrantes antes da unificação do grupo. | [atividade1](atividade1/) |
-| 2 | Comunicação UART e Sincronismo | Etapa 1: `echo_bot`. Etapa 2: comportamento do `async_api` implementado com a API por interrupção e filas, já que o Zephyr não suporta a API assíncrona nativa na KL25Z. Casos de teste, diagramas de sequência e evidências. | [atividade2](atividade2/) |
-| 3 | Sincronismo, Detecção de Colisão e Integridade | Comunicação TDMA entre até 3 placas pela UART2 (configurada direto pelos registradores): sincronismo por botão no pino D3 (`v1`), detecção de colisão com escuta de canal e backoff aleatório (`v2`), e quadro `STX \| origem \| tamanho \| dados \| CRC-8 \| ETX` (`v3`). Diagramas de estado, testes T1 a T3 e regressão por flags de compilação (`MODO=1, 2, 3`). | [atividade3](atividade3/) |
+## Protocolo
 
-Cada pasta contém um README próprio com a teoria usada, os casos de teste, os resultados obtidos, os problemas encontrados na bancada e as correções feitas.
+- Slots de 5 s: slot 0 → placa 0, slot 1 → placa 1, slot 2 → placa 2 (ciclo de 15 s). Uma mensagem por segundo no próprio slot.
+- MODO 1/2: `STX | origem | dados | ETX`
+- MODO 3: `STX | origem | tamanho | dados | CRC-8 | ETX`
+- Colisão: ouvir o canal antes de transmitir (15 ms sem receber nada) e comparar o eco de cada caractere. Em colisão: para, espera um backoff aleatório e tenta de novo (até 3 vezes).
 
----
+## Como gravar
 
-## Estrutura do repositório
+Grave uma placa por vez:
+```
+pio run -e placa0 -t upload
+pio run -e placa1 -t upload
+pio run -e placa2 -t upload
+pio device monitor        # logs pela USB (UART0, 115200)
+```
+O modo é escolhido em `[common] build_flags` no `platformio.ini` (`-DMODO=1`, `2` ou `3`).
 
-```text
-.
-├── atividade1/
-│   └── [PREENCHER: pastas das versões do grupo]
-├── atividade2/
-│   ├── echo_bot/               # etapa 1
-│   ├── async_uart/             # etapa 2
-│   └── docs/                   # diagramas de sequência (.d2 + .png) e evidências
-└── atividade3/
-    ├── .vscode/                # configurações do PlatformIO no VS Code
-    ├── diagramas/              # diagramas de estado v1_sincronismo.d2, v2_colisao.d2, v3_integridade.d2
-    ├── results/                # logs do monitor serial, fotos e vídeos dos testes
-    ├── src/
-    │   ├── config.h            # tempos (SLOT_MS, GUARDA_MS, BACKOFF) e macros de modo
-    │   └── main.c              # firmware único gravado nas placas
-    ├── zephyr/
-    │   ├── app.overlay         # mapeamento dos LEDs RGB e do pino de sincronismo (PTA12 / D3)
-    │   └── prj.conf            # configurações do Zephyr
-    └── platformio.ini          # ambientes: placa0, placa1, placa2, placa1_como0, placa0_corrompe, placa0_truncae evidências. | [atividade2](atividade2/) |
-| 3 | Sincronismo, Detecção de Colisão e Integridade | Duas placas pela UART1: sincronismo por botão (v1), detecção de colisão com CSMA e back-off aleatório (v2), quadro `7E,TAM,dados,CRC-8` (v3). Diagramas de estado, testes T1 a T3 e regressão. | [atividade3](atividade3/) |
+## Testes planejados (TDD)
 
-Cada pasta tem um README próprio com a teoria usada, os casos de teste, os resultados, os problemas encontrados e como foram corrigidos.
+### T1 – Sincronismo por botão
+- **Pré-condição:** MODO=1; placas gravadas com `placa0`, `placa1`, `placa2`; todas com azul piscando.
+- **Etapas:** apertar o botão; observar por 30 s (dois ciclos); apertar de novo no meio de um ciclo.
+- **Pós-condição:** nunca há duas placas verdes ao mesmo tempo; o verde passa 0 → 1 → 2 a cada 5 s; as placas em recepção dão pulso azul cerca de 1×/s; o segundo aperto reinicia o ciclo na placa 0 (flash branco em todas).
 
+### T2 – Detecção de colisão
+- **Pré-condição:** MODO=2; placa A com `placa0`, placa B com `placa1_como0` (mesmo slot, colisão forçada), placa C com `placa2`.
+- **Etapas:** apertar o botão; observar o slot 0 e o monitor serial de A e B.
+- **Pós-condição:** A e/ou B acendem vermelho e registram `COLISAO`/`canal ocupado`; após o backoff, as mensagens voltam a sair (verde) e C recebe quadros válidos (pulso azul). Com MODO=1 na mesma montagem, nada é detectado e os quadros chegam corrompidos, o que justifica o requisito.
 
+### T3 – Verificação de integridade
+- **Pré-condição:** MODO=3; placa 0 com `placa0_corrompe`, placas 1 e 2 normais.
+- **Etapas:** apertar o botão; observar as placas 1 e 2 durante o slot 0.
+- **Pós-condição:** os quadros alternam pulso azul (pares) e magenta (ímpares, `CRC nao confere`). Repetir com `placa0_trunca`: magenta com `quadro incompleto`/`ETX ausente`.
+- **Reflexão:** no `placa0_corrompe` o tamanho continua correto e só o CRC detecta o erro; logo, a verificação por tamanho não garante integridade do conteúdo.
 
+### Regressão
+| Build | T1 | T2 | T3 |
+|---|---|---|---|
+| MODO=1 | ✔ | – | – |
+| MODO=2 | ✔ | ✔ | – |
+| MODO=3 | ✔ | ✔ | ✔ |
+
+## Resultados
+
+Evidências na pasta [`results/`](results/).
+
+### 2.1 Sincronismo por botão
+_(descrever e referenciar imagens)_
+
+### 2.2 Detecção de colisão
+_(descrever e referenciar imagens)_
+
+### 2.3 Verificação de integridade
+_(descrever e referenciar imagens)_
+
+## Diagramas
+
+`diagramas/v1_sincronismo.d2`, `v2_colisao.d2`, `v3_integridade.d2` (abrir em https://play.d2lang.com/).

@@ -83,3 +83,8 @@ Arquivos em `results/`.
 ### Print do serial monitor
 
 (adicionar)
+
+### Print do serial monitor
+![serial modo 3 - integridade]
+
+(adicionar)

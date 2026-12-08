@@ -158,7 +158,9 @@ Provas e detalhamento maior podem ser encontradas em Results do Modo 3 da pasta 
 - Comunicação entre placas FRDM-KL25Z pela UART2, com troca de vez por botão,
 detecção de colisão e verificação de integridade das mensagens. Zephyr + PlatformIO.
 
-`Uso de IA: A Inteligência Artificial foi utilizada como fator de apoio durante a execução da atividade, como auxilio para correção de falhas no código e veículo de informação para tirarmos dúvidas durante o processo. As IA's usadas foram: Gemini AI, Claude e Copilot.   ` 
+
+> [!NOTE]
+> `Uso de IA: A Inteligência Artificial foi utilizada como fator de apoio durante a execução da atividade, como auxilio para correção de falhas no código e veículo de informação para tirarmos dúvidas durante o processo. As IA's usadas foram: Gemini AI, Claude e Copilot.   ` 
 
 
 

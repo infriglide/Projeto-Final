@@ -87,17 +87,12 @@ Como o Zephyr 2.7 do PlatformIO não expõe a **UART2** no *devicetree* da KL25Z
 * **Sincronismo:** `PTA12` (Header `D3`, com pull-up e filtro passivo; acionado ao encostar no `GND`)
 * **Referência:** `GND` comum interligado entre todas as placas
 
-### Topologias de Montagem
+### Topologias de Montagem Escolhida
 
-1. **Topologia em Barramento com Diodos (`ECO_NO_BARRAMENTO = 1`):**
-   * Um fio de barramento comum com resistor de pull-up de `4,7 kΩ` para `3,3 V`.
-   * Em cada placa: `PTD4` (`D2`) ligado direto no barramento; `PTD3` (`D12`) ligado por um diodo (`1N4148`) com o **cátodo no PTD3** e o **ânodo no barramento**.
-   * Cada placa ouve o próprio eco, permitindo que todas as placas no barramento detectem colisão simultaneamente byte a byte.
-2. **Topologia só com Jumpers (`ECO_NO_BARRAMENTO = 0`):**
+. **Topologia só com Jumpers (`ECO_NO_BARRAMENTO = 0`):**
    * *Anel unidirecional (3 placas — Testes T1 e T3):* `D12 (Placa 0) -> D2 (Placa 1)`, `D12 (Placa 1) -> D2 (Placa 2)`, `D12 (Placa 2) -> D2 (Placa 0)` + `GND` comum.
    * *Ponto a ponto cruzado (2 placas — Teste T2 de colisão):* `D12 (Placa A) <-> D2 (Placa B)` + `GND` comum, compilado com `-DNUM_PLACAS=2`.
 
-> **Aviso de hardware:** Nunca ligue dois pinos `PTD3` (`D12`) diretamente entre si sem diodos de isolamento; quando duas placas transmitem bits diferentes, uma saída força nível alto contra outra em nível baixo, causando curto-circuito.
 
 ### Código de Cores dos LEDs RGB
 * **Azul piscando:** aguardando pulso inicial de sincronismo (`D3 -> GND` ou `SYN SYN`).

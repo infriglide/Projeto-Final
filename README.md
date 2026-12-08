@@ -144,14 +144,11 @@ https://github.com/user-attachments/assets/257fd929-bdc5-4aaf-9f98-12e1ccbf82a5
 **PRIMEIRO TESTE**
 - lorenipson.
 
-### Prints do terminal (Integridade)
-- imagem terminal
 
 
+3 - INTEGRIDADE
+Provas e detalhamento maior podem ser encontradas em Results do Modo 3 da pasta Aula 12:
 
-
-
-Integridade
 
 Comunicação entre placas FRDM-KL25Z pela UART2, com troca de vez por botão,
 detecção de colisão e verificação de integridade das mensagens. Zephyr + PlatformIO.
@@ -207,7 +204,6 @@ Valores passados por `build_flags` no `platformio.ini` têm prioridade sobre o `
 | Vermelho | Colisão detectada (MODO ≥ 2) |
 | Magenta | Falha de integridade (MODO 3) |
 
-Provas e detalhamento maior podem ser encontradas em Results do Modo 3 da pasta Aula 12:
 
 
 

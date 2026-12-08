@@ -53,4 +53,11 @@ Arquivos em `results/`.
 
 ### Print do serial monitor
 
-(adicionar)
+
+<img width="1783" height="584" alt="image (3)" src="https://github.com/user-attachments/assets/ee860008-62c3-4050-a3eb-844cb53a2b7f" />
+<img width="702" height="471" alt="image (1)" src="https://github.com/user-attachments/assets/c7916050-53e9-416a-ae4c-688264d990e9" />
+<img width="782" height="476" alt="image (2)" src="https://github.com/user-attachments/assets/b0446d74-d166-49fb-b7f1-5807e2e3433c" />
+
+
+
+

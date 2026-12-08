@@ -1,90 +1,64 @@
-﻿# MODO 3 - Sincronismo + Detecção de Colisão + Verificação de Integridade
+﻿# MODO 3 – Verificação de integridade
 
-Firmware da FRDM-KL25Z (Zephyr 2.7, PlatformIO, UART2 por registradores a 9600 bps) com `MODO=3` por padrão.
-Inclui tudo do MODO 1 (sincronismo por botão) e do MODO 2 (carrier sense e detecção de colisão), mais verificação de integridade do quadro.
+## Quadro
 
-## Formato do quadro
+```
+STX | origem | tamanho | dados[tamanho] | CRC-8 | ETX
+```
 
-    STX | origem | tamanho | dados[tamanho] | CRC-8 | ETX
+- `tamanho`: número de caracteres de dados (máximo 32).
+- `CRC-8` (polinômio 0x07): calculado sobre origem, tamanho e dados.
+- Timeout de 30 ms entre bytes: quadro incompleto é descartado.
 
-- O CRC-8 (polinômio 0x07) cobre `origem + tamanho + dados`.
-- O receptor valida tamanho, ETX e CRC. Qualquer falha descarta o quadro e acende magenta.
-- Timeout entre bytes de 30 ms: quadro incompleto também é erro.
+O receptor aceita o quadro só se o tamanho, o CRC e o ETX conferirem e nenhum byte
+atrasar. Senão, registra `[RX] ERRO de integridade` e acende o LED magenta.
 
-### Só o tamanho basta para verificar integridade?
+## Tamanho x conteúdo
 
-Não. O tamanho detecta bytes a mais ou a menos, mas não detecta conteúdo alterado com o mesmo número de bytes (por exemplo, um bit trocado). Por isso o quadro leva também o CRC-8. Os dois testes de corrupção abaixo mostram a diferença.
+A verificação de tamanho detecta bytes perdidos ou a mais, mas não um caractere trocado
+por outro, porque a contagem continua igual. Por isso o MODO 3 usa também o CRC.
+O teste com `TESTE_CORROMPER = 1` mostra isso: o tamanho chega certo e só o CRC acusa o erro.
 
-## Ligação (3 placas, anel)
+## Diagrama de estados (versão 3)
 
-- Placa 0: D12 (TX) -> D2 (RX) da placa 1
-- Placa 1: D12 (TX) -> D2 (RX) da placa 2
-- Placa 2: D12 (TX) -> D2 (RX) da placa 0
-- GND comum. Sincronismo: encostar o D3 no GND de qualquer placa.
+Código D2 no relatório (gerar em https://play.d2lang.com/).
 
-## Gravar (uma placa por vez)
+![Diagrama de estados](diagrama_v3.png)
 
-    pio run -e placa0 -t upload
-    pio run -e placa1 -t upload
-    pio run -e placa2 -t upload
+## Montagem dos testes
 
-Envs de teste:
+- Três placas em anel, GND comum, `NUM_PLACAS 2`.
+- Placa 1 (UID 7F1D) transmite e é regravada em cada caso.
+- Placa 2 (UID 6861) recebe: é onde se leem os resultados.
+- Placa 0 (UID 68D6) participa do sincronismo.
+- Para passar a vez à placa 1: encostar o D3 no GND duas vezes, com 2 s entre os toques.
 
-| Env | Para que serve |
-|---|---|
-| `placa1_corrompe_conteudo` | placa 1 inverte 1 bit do conteúdo nos quadros ímpares |
-| `placa1_corrompe_tamanho` | placa 1 remove 1 byte nos quadros ímpares |
-| `placa1_modo3_colisao` | colisão forçada (gravar nas DUAS placas que colidem) |
+## Testes e resultados
 
-## LEDs
+| Caso | Ambiente da placa 1 | Esperado na placa 2 | Resultado |
+|---|---|---|---|
+| CT1, normal | `placa1` | Só `[RX] OK`, pulso azul | Aprovado |
+| CT2, conteúdo alterado | `placa1_corrompe_conteudo` | Alterna OK e `CRC nao confere` (magenta) | Aprovado |
+| CT3, caractere removido | `placa1_corrompe_tamanho` | Alterna OK e `quadro incompleto` ou `CRC nao confere` | Pendente |
+| CT4, colisão de botões | qualquer | Vermelho, `COLISAO de botoes (origens 0x03)`, vez não muda | Aprovado |
 
-| LED | Significado |
-|---|---|
-| Azul piscando | aguardando sincronismo |
-| Branco (300 ms) | sincronizou |
-| Verde | slot de transmissão da placa |
-| Pulso azul | quadro recebido íntegro |
-| Amarelo (300 ms) | canal ocupado, adiou |
-| Vermelho (600 ms) | colisão detectada (tem prioridade sobre o magenta) |
-| Magenta (800 ms) | falha de integridade |
+Exemplo do CT2 na placa 2:
 
-## Testes
+```
+[RX] OK de 1: "P1 #0 7F1D"
+[RX] CRC recebido A2, calculado CA
+[RX] ERRO de integridade: CRC nao confere (conteudo alterado)
+[RX] OK de 1: "P1 #2 7F1D"
+```
 
-### 3.A Operação normal
-- Pré-condição: 3 placas em anel com `placa0`, `placa1`, `placa2`.
-- Passos: sincronizar com D3; observar um ciclo (15 s).
-- Esperado: pulso azul nas receptoras; sem magenta e sem vermelho.
+## Colisão real
 
-### 3.B Conteúdo alterado (CRC)
-- Pré-condição: emissora com `placa1_corrompe_conteudo`; receptora é a placa seguinte no anel (placa 2) com `placa2`.
-- Esperado: pulso azul nos quadros pares; magenta nos ímpares.
+Um toque no botão cortou o quadro 6 da placa 0. A placa 0 registrou
+`[TX] COLISAO no quadro 6 (tentativa 1)` e retransmitiu. A placa 1 rejeitou o quadro cortado
+(`quadro incompleto (timeout)`) e aceitou a retransmissão (`OK de 0: "P0 #6 68D6"`).
 
-### 3.C Byte faltando (tamanho/ETX)
-- Pré-condição: emissora com `placa1_corrompe_tamanho`; receptora `placa2`.
-- Esperado: magenta nos quadros ímpares.
-
-### 3.D Colisão em MODO 3
-- Pré-condição: duas placas com `placa1_modo3_colisao`, ligadas direto (TX/RX cruzado + GND).
-- Esperado: vermelho por 600 ms nas duas, sem magenta em seguida.
-
-### 3.E Regressão (sincronismo e colisão continuam funcionando)
-- Esperado: sincronismo por botão e carrier sense iguais aos MODOS 1 e 2.
-
-Resultados e imagens do sincronismo já registrados: `results/LEIA.md`.
+**Limitação:** um quadro perdido inteiro, sem nenhum byte chegar, não gera erro no receptor.
 
 ## Evidências
 
-Arquivos em `results/`.
-
-### Vídeo
-
-(adicionar)
-
-### Print do serial monitor
-
-(adicionar)
-
-### Print do serial monitor
-![serial modo 3 - integridade]
-
-(adicionar)
+- `prints/ct1.png`, `prints/ct2.png`, `prints/ct4.png`

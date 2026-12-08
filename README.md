@@ -118,7 +118,19 @@ Como o Zephyr 2.7 do PlatformIO não expõe a **UART2** no *devicetree* da KL25Z
 ## Evidências de funcionamento
 
 ### Placas Funcionando em Sincronismo
-- video
+- Durante cada etapa de teste, foram sendo corrigidos erros para que as placas funcionassem na sincronia correta.
+
+**PRIMEIRO TESTE**
+- Mudanças de LEDs porém automáticas, ainda em esboço.
+- VIDEO
+
+**SEGUNDO TESTE**
+- Acionamento com botão, porém funcionamento é automático e as duas placas que estão sem uso não aparece nada.
+- VIDEO
+
+**TERCEIRO TESTE**
+- Oficial. Funcionamento pleno para cada acionamento de botão.
+- VIDEO
 
 ### Prints do terminal 
 - imagem terminal

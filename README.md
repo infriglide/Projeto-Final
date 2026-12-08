@@ -17,22 +17,42 @@
 
 Este repositório documenta o desenvolvimento incremental de uma rede de comunicação serial entre microcontroladores **FRDM-KL25Z**. Como o grupo possui 4 integrantes, a arquitetura final foi escalada para operar com **3 placas** utilizando a **UART2** configurada diretamente via registradores a 9600 bps, enquanto a UART0 permanece dedicada aos logs USB.
 
-### Evolução das Atividades
 
-1. **`atividade1/` — Controle de LEDs RGB via UART**
-   Implementação de recepção serial por interrupção (`ISR`) e fila (`K_MSGQ`) utilizando quadros de 6 bytes (`ID`, `R`, `G`, `B`, `Ação`, `XOR`), reunindo e comparando as soluções desenvolvidas pelos integrantes antes da consolidação do grupo.
-2. **`atividade2/` — Eco Serial e Multiplexação Temporal Básica**
-   * `echo_bot/`: validação da comunicação por interrupção e fila com eco de caracteres.
-   * `async_uart/`: emulação do comportamento da *Async API* (indisponível nativamente para a KL25Z no Zephyr) alternando janelas fixas de 5 s para recepção e 5 s para transmissão.
-3. **`Aula_12/` — Protocolo Completo (Aula 12)**
-   Firmware unificado com compilação condicional (`-DMODO=1`, `2` ou `3`) para validar de forma incremental e regressiva:
-   * **V1 (`MODO=1`):** Sincronismo distribuído via pulso externo e divisão de tempo em slots fixos (TDMA).
-   * **V2 (`MODO=2`):** Detecção de canal ocupado antes do envio, monitoramento de colisão durante a transmissão e *backoff* pseudoaleatório.
-   * **V3 (`MODO=3`):** Encapsulamento com campo de tamanho e verificação de integridade por **CRC-8** (polinômio `0x07`).
+## Estrutura do Repositório
 
----
+```
+Projeto-Final/
+├── README.md                  # visão geral do projeto
+├── atividade1/                # Aula 10: controle de LEDs RGB via UART
+│   ├── README.md
+│   └── versao-barbara-ingrid/
+│       ├── src/main.c
+│       ├── zephyr/            # prj.conf, CMakeLists.txt
+│       ├── platformio.ini
+│       └── teste.py
+└── Aula_12/                   # sincronismo, colisão e integridade (3 placas)
+    ├── diagramas/             # diagramas de estados em D2
+    │   ├── v1_sincronismo.d2
+    │   ├── v2_colisao.d2
+    │   └── v3_integridade.d2
+    ├── MODO_1/                # sincronismo por botão
+    │   ├── README.md
+    │   ├── platformio.ini
+    │   ├── src/               # main.c, config.h
+    │   ├── zephyr/            # prj.conf, app.overlay, CMakeLists.txt
+    │   └── results/           # vídeo e print do serial monitor
+    ├── MODO_2/                # + detecção de colisão
+    │   └── (mesma estrutura do MODO_1)
+    └── MODO_3/                # + verificação de integridade (CRC-8)
+        └── (mesma estrutura do MODO_1)
+```
 
-## Arquitetura do Protocolo (Atividade 3)
+| Pasta | O que contém |
+|---|---|
+| `atividade1/` | Recepção serial por interrupção e fila, com quadros de 6 bytes para controlar os LEDs RGB |
+
+
+## Arquitetura do Protocolo (Aula_12)
 
 ### 1. Sincronismo e Divisão de Tempo (TDMA)
 * O tempo é dividido em slots de `5000 ms` (`SLOT_MS`), totalizando um ciclo de `15 s` para 3 placas (`Slot 0 -> Placa 0`, `Slot 1 -> Placa 1`, `Slot 2 -> Placa 2`).

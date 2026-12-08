@@ -108,9 +108,9 @@ Como o Zephyr 2.7 do PlatformIO não expõe a **UART2** no *devicetree* da KL25Z
 
 ## Compilação e Execução (PlatformIO)
 
-1. Abra a pasta `Aula_12` no VS Code com a extensão PlatformIO.
-2. Ajuste o modo de compilação em `platformio.ini` (`-DMODO=1`, `2` ou `3`).
-3. Conecte **uma placa por vez** na porta USB e grave os ambientes correspondentes:
+1. Pasta `Aula_12` no VS Code com a extensão PlatformIO.
+2. Ajuste de modo de compilação em `platformio.ini` (`-DMODO=1`, `2` ou `3`).
+3. Conexão de **uma placa por vez** na porta USB e grave os ambientes correspondentes:
    ```bash
    pio run -e placa0 -t upload
    pio run -e placa1 -t upload

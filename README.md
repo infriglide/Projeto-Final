@@ -1,4 +1,4 @@
-# Projeto Final: Comunicação UART, Sincronismo, Colisão e Integridade
+﻿# Projeto Final: Comunicação UART, Sincronismo, Colisão e Integridade
 
 **Disciplina:** PSI – Microcontroladores 2 (2026) | Aulas 10 a 13  
 **Repositório:** https://github.com/infriglide/Projeto-Final  
@@ -24,7 +24,7 @@ Este repositório documenta o desenvolvimento incremental de uma rede de comunic
 2. **`atividade2/` — Eco Serial e Multiplexação Temporal Básica**
    * `echo_bot/`: validação da comunicação por interrupção e fila com eco de caracteres.
    * `async_uart/`: emulação do comportamento da *Async API* (indisponível nativamente para a KL25Z no Zephyr) alternando janelas fixas de 5 s para recepção e 5 s para transmissão.
-3. **`atividade3/` — Protocolo Completo (Aula 12)**
+3. **`Aula_12/` — Protocolo Completo (Aula 12)**
    Firmware unificado com compilação condicional (`-DMODO=1`, `2` ou `3`) para validar de forma incremental e regressiva:
    * **V1 (`MODO=1`):** Sincronismo distribuído via pulso externo e divisão de tempo em slots fixos (TDMA).
    * **V2 (`MODO=2`):** Detecção de canal ocupado antes do envio, monitoramento de colisão durante a transmissão e *backoff* pseudoaleatório.
@@ -88,7 +88,7 @@ Como o Zephyr 2.7 do PlatformIO não expõe a **UART2** no *devicetree* da KL25Z
 
 ## Compilação e Execução (PlatformIO)
 
-1. Abra a pasta `atividade3` no VS Code com a extensão PlatformIO.
+1. Abra a pasta `Aula_12` no VS Code com a extensão PlatformIO.
 2. Ajuste o modo de compilação em `platformio.ini` (`-DMODO=1`, `2` ou `3`).
 3. Conecte **uma placa por vez** na porta USB e grave os ambientes correspondentes:
    ```bash

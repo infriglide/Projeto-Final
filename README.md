@@ -113,3 +113,16 @@ Como o Zephyr 2.7 do PlatformIO não expõe a **UART2** no *devicetree* da KL25Z
    pio run -e placa0 -t upload
    pio run -e placa1 -t upload
    pio run -e placa2 -t upload
+
+
+## Evidências de funcionamento
+
+### Placas Funcionando em Sincronismo
+- video
+
+### Prints do terminal 
+- imagem terminal
+
+
+
+

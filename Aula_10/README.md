@@ -1,6 +1,8 @@
 # Atividade 1: Controle de LEDs pela UART
 
-Esta atividade foi feita antes da formação da dupla final, em duas duplas diferentes. As duas versões estão aqui, com os créditos, e comparamos as escolhas de projeto de cada uma. ATENÇÃO: ESTA IGUAL DA YARA E BARABARA DEVIDO AO FATO DAS DUPLAS TEREM SIDO TROCADAS E PERMANECIDO COM O MESMO ATIVIDADE 10.
+Esta atividade foi feita antes da formação da dupla final, em duas duplas diferentes. As duas versões estão aqui, com os créditos, e comparamos as escolhas de projeto de cada uma.
+
+ATENÇÃO: ESTA IGUAL DA YARA E BARABARA DEVIDO AO FATO DAS DUPLAS TEREM SIDO TROCADAS E PERMANECIDO COM A MESMA ATIVIDADE 10.
 
 | Pasta | Autoria | Repositório original |
 |---|---|---|
@@ -40,13 +42,4 @@ AÇÃO: 0x01 liga, 0x02 desliga, 0x03 toggle, 0x04 pisca 1 s, 0x05 pisca 2 s. CH
 | Bônus | CRC-8 pronto (`USA_CRC8`) | Não feito | |
 | Fila | 512 bytes (64 estourou na rajada de 50 pacotes) | 64 bytes | |
 
-## Resultados
 
-- **Yara / Giovanna:** 26 de 26 testes no PC, 12 de 12 na placa falsa e 12 de 12 na placa real. Evidências em `versao-yara-giovanna/docs/evidence/`.
-- **Barbara / Ingrid:** todos os casos do `teste.py` com o comportamento esperado; vídeo no README da versão.
-
-## O que levamos para as atividades 2 e 3
-
-- ISR curta + fila: usado de novo na UART1.
-- Receptor com timeout e validação: base do quadro com CRC-8 da atividade 3.
-- `k_work_delayable` (da versão Barbara/Ingrid): usado para as janelas de tempo da atividade 3.

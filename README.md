@@ -61,7 +61,7 @@ Projeto-Final/
 * O tempo é dividido em slots de `5000 ms` (`SLOT_MS`), totalizando um ciclo de `15 s` para 3 placas (`Slot 0 -> Placa 0`, `Slot 1 -> Placa 1`, `Slot 2 -> Placa 2`).
 * **Modo Jumpers (`ECO_NO_BARRAMENTO = 0`):** Encostar um jumper do pino `D3` (`PTA12`) ao `GND` em qualquer placa dispara o sincronismo (`t0_ms = agora`) e envia dois bytes `SYN` (`0x16 0x16`) pela UART2. As demais placas detectam `SYN SYN` na recepção, ajustam suas bases de tempo locais e repassam a sequência adiante, bloqueando re-disparos por `500 ms` (`SYNC_IGNORA_MS`) para evitar loops no anel.
 * **Modo Barramento (`ECO_NO_BARRAMENTO = 1`):** Um único botão entre uma linha comum (ligada ao `PTA12` / `D3` das três placas com pull-up interno) e o `GND` sincroniza todas simultaneamente.
-* Dentro do seu slot, cada placa transmite 1 quadro por segundo, respeitando uma guarda final de `300 ms` (`GUARDA_MS`).
+* Dentro do nosso slot, cada placa transmite 1 quadro por segundo, respeitando uma guarda final de `300 ms` (`GUARDA_MS`).
 
 ### 2. Escuta de Canal e Detecção de Colisão (`MODO >= 2`)
 * **Antes de transmitir:** a placa verifica se a linha RX permaneceu ociosa nos últimos `15 ms` (`CANAL_LIVRE_MS`).

@@ -142,9 +142,14 @@ https://github.com/user-attachments/assets/257fd929-bdc5-4aaf-9f98-12e1ccbf82a5
 - Depois de executarmos a tarefa anterior e verificarmos que tudo estava funcionando conforme o planejado, iniciamos a etapa de colisão entre os sinais das placas, corrigindo erros durante os testes.
 
 **PRIMEIRO TESTE**
-- lorenipson.
+- Teste de Colisões com duas placas, acionamento simultânea dos botões das placas.
 
+https://github.com/user-attachments/assets/115ea4f0-daa7-420e-b8ba-73a9fe6d2aa9
 
+**SEGUNDO TESTE**
+- Uso com três placas de colisões. (Visual não está muito nitido).
+
+https://github.com/user-attachments/assets/fc85b0af-5cd6-4ff7-9c51-f69e5cbbfa70
 
  
 Integridade

@@ -2,11 +2,11 @@
 #define CONFIG_AULA12_H
 
 #ifndef PLACA_ID
-#define PLACA_ID 2      /* 0, 1 ou 2: define o slot de transmissão */
+#define PLACA_ID 0             /* PRIMEIRA placa: 0  |  SEGUNDA placa: 1 */
 #endif
 
 #ifndef NUM_PLACAS
-#define NUM_PLACAS 3
+#define NUM_PLACAS 2
 #endif
 
 #ifndef MODO
@@ -15,6 +15,12 @@
 
 #ifndef TESTE_CORROMPER
 #define TESTE_CORROMPER 0      /* 0 = normal, 1 = altera conteúdo, 2 = remove byte */
+#endif
+
+/* 1 = não ouve o canal antes de falar (só para demonstrar a colisão).
+ * Gravar nas DUAS placas que vão transmitir no mesmo slot. */
+#ifndef TESTE_COLISAO
+#define TESTE_COLISAO 0
 #endif
 
 /* 0 = só jumpers (TX de uma no RX da próxima)
@@ -26,6 +32,8 @@
 #ifndef DESVIO_MS
 #define DESVIO_MS 0
 #endif
+
+#define COLISAO_JANELA_MS    600   /* botões dentro dessa janela = colisão */
 
 #define SLOT_MS              5000
 #define TX_PERIODO_MS        1000
@@ -44,5 +52,6 @@
 #define LED_ERRO_MS          800
 #define LED_COLISAO_MS       600
 #define LED_SYNC_MS          300
+#define LED_OCUPADO_MS       300
 
 #endif

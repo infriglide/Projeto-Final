@@ -28,25 +28,29 @@ Teste de colisão (mesmo env nas duas placas, ligadas direto uma na outra):
 | Amarelo (300 ms) | canal ocupado, adiou |
 | Vermelho (600 ms) | colisão detectada |
 
-## Evidências (pasta results/)
+## Testes
 
 ### 2.A Operação normal
 - Esperado: branco em todas; verde 0 -> 1 -> 2; pulso azul nas receptoras; sem vermelho.
-- Resultado observado: (preencher)
-- Evidências: results/videos/modo2_normal.mp4, results/fotos/modo2_branco.jpg
 
 ### 2.B Canal ocupado
 - Esperado: amarelo curto; sem vermelho.
-- Resultado observado: (preencher)
-- Evidências: results/fotos/modo2_amarelo.jpg
 
 ### 2.C Colisão forçada
 - Pré-condição: duas placas com `placa1_modo2_colisao`, ligadas direto.
 - Esperado: as duas verdes juntas e depois vermelho por 600 ms.
-- Resultado observado: (preencher)
-- Evidências: results/fotos/modo2_vermelho.jpg, results/videos/modo2_colisao.mp4
 
 ### 2.D Regressão do sincronismo
 - Esperado: sincronismo igual ao MODO 1.
-- Resultado observado: (preencher)
-- Evidências: results/videos/modo2_regressao_sync.mp4
+
+## Evidências
+
+Arquivos em `results/`.
+
+### Vídeo
+
+(adicionar)
+
+### Print do serial monitor
+
+(adicionar)

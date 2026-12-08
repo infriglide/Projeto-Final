@@ -51,10 +51,12 @@ Só o sincronismo por botão e a divisão de tempo em slots (TDMA). Não há det
 
 ## Evidências
 
-Arquivos em `results/fotos`, `results/videos` e `results/prints`.
+Arquivos em `results/`.
 
-### 1.A Sincronismo por botão
+### Vídeo
 
-### 1.B Divisão de slots
+(adicionar)
 
-### 1.C Sincronismo vindo de outra placa
+### Print do serial monitor
+
+(adicionar)

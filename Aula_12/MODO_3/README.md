@@ -54,30 +54,32 @@ Envs de teste:
 - Pré-condição: 3 placas em anel com `placa0`, `placa1`, `placa2`.
 - Passos: sincronizar com D3; observar um ciclo (15 s).
 - Esperado: pulso azul nas receptoras; sem magenta e sem vermelho.
-- Resultado observado: (preencher)
-- Evidências: (arquivos em results/)
 
 ### 3.B Conteúdo alterado (CRC)
 - Pré-condição: emissora com `placa1_corrompe_conteudo`; receptora é a placa seguinte no anel (placa 2) com `placa2`.
 - Esperado: pulso azul nos quadros pares; magenta nos ímpares.
-- Resultado observado: (preencher)
-- Evidências: (arquivos em results/)
 
 ### 3.C Byte faltando (tamanho/ETX)
 - Pré-condição: emissora com `placa1_corrompe_tamanho`; receptora `placa2`.
 - Esperado: magenta nos quadros ímpares.
-- Resultado observado: (preencher)
-- Evidências: (arquivos em results/)
 
 ### 3.D Colisão em MODO 3
 - Pré-condição: duas placas com `placa1_modo3_colisao`, ligadas direto (TX/RX cruzado + GND).
 - Esperado: vermelho por 600 ms nas duas, sem magenta em seguida.
-- Resultado observado: (preencher)
-- Evidências: (arquivos em results/)
 
 ### 3.E Regressão (sincronismo e colisão continuam funcionando)
 - Esperado: sincronismo por botão e carrier sense iguais aos MODOS 1 e 2.
-- Resultado observado: (preencher)
-- Evidências: (arquivos em results/)
 
 Resultados e imagens do sincronismo já registrados: `results/LEIA.md`.
+
+## Evidências
+
+Arquivos em `results/`.
+
+### Vídeo
+
+(adicionar)
+
+### Print do serial monitor
+
+(adicionar)

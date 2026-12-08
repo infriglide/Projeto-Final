@@ -61,4 +61,16 @@ Um toque no botão cortou o quadro 6 da placa 0. A placa 0 registrou
 
 ## Evidências
 
-- `prints/ct1.png`, `prints/ct2.png`, `prints/ct4.png`
+Estão em /results
+
+Video do teste CT1 PLACA 0:
+
+
+
+VÍdeo do teste CT3 Caractere removido:
+
+
+
+
+
+

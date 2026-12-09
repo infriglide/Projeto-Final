@@ -27,16 +27,18 @@
  * O Zephyr 2.7 do PlatformIO não tem a UART2 no devicetree da KL25Z,
  * então ela é acionada direto pelos registradores.
  */
+
 #include <zephyr.h>
 #include <device.h>
 #include <drivers/gpio.h>
 #include <sys/printk.h>
-#include <soc.h>
+#include <soc.h> //urta2 necessario
 #include <stdio.h>
 #include <string.h>
 
 #include "config.h"
 
+//Impede que as placas entre em loop eterno
 #ifndef SYNC_IGNORA_MS
 #define SYNC_IGNORA_MS 500
 #endif
@@ -45,7 +47,9 @@
 #undef ECO_NO_BARRAMENTO
 #define ECO_NO_BARRAMENTO 0
 
-#define STX 0x02
+
+//Define pinos de: Saida, Entrada e Sincronia, respectivamente  
+#define STX 0x02 
 #define ETX 0x03
 #define SYN 0x16
 #define CICLO_MS (NUM_PLACAS * SLOT_MS)
@@ -57,7 +61,7 @@ static const struct gpio_dt_spec led_verde = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gp
 static const struct gpio_dt_spec led_azul  = GPIO_DT_SPEC_GET(DT_ALIAS(led1), gpios);
 static const struct gpio_dt_spec led_verm  = GPIO_DT_SPEC_GET(DT_ALIAS(led2), gpios);
 static const struct gpio_dt_spec botao     = GPIO_DT_SPEC_GET(DT_ALIAS(syncbtn), gpios);
-static struct gpio_callback botao_cb;
+static struct gpio_callback botao_cb; // define o botão que é chamado quando algo acontece
 
 #define CONFIGURA(s, f) gpio_pin_configure((s).port, (s).pin, (s).dt_flags | (f))
 #define LIGA(s, v)      gpio_pin_set((s).port, (s).pin, (v))
@@ -65,6 +69,7 @@ static struct gpio_callback botao_cb;
 K_MSGQ_DEFINE(rx_q, sizeof(uint8_t), 128, 1);
 
 /* Compartilhado com as ISRs */
+//VAriaveis volateis que servem para ler a memoria ao inves da variavel
 static volatile uint32_t ultimo_rx_ms;
 static volatile uint32_t rx_contador;
 static volatile uint32_t ultimo_botao_ms;
@@ -73,13 +78,13 @@ static volatile bool botao_pendente;
 /* Estado do protocolo (só a thread principal mexe) */
 static uint32_t t0_ms, ultimo_sync_ms;
 static bool sincronizado;
-static int slot_anterior = -1;
-static uint8_t syn_seguidos;
+static int slot_anterior = -1; // pra voltar pra anterior
+static uint8_t syn_seguidos; // numero de sicronizacao
 
-static uint32_t ate_ok, ate_colisao, ate_erro, ate_sync;
-static uint16_t uid;
+static uint32_t ate_ok, ate_colisao, ate_erro, ate_sync; //contador dos prazos do led
+static uint16_t uid; //identificador da placa
 
-static inline bool ainda(uint32_t ate, uint32_t agora)
+static inline bool ainda(uint32_t ate, uint32_t agora) // funcao que responde se o prazo ainda nao venceu
 {
 	return (int32_t)(ate - agora) > 0;
 }
@@ -87,12 +92,12 @@ static inline bool ainda(uint32_t ate, uint32_t agora)
 /* ------------------------------------------------------------------ */
 /* CRC-8 (polinômio 0x07)                                               */
 /* ------------------------------------------------------------------ */
-static uint8_t crc8(const uint8_t *d, size_t n)
+static uint8_t crc8(const uint8_t *d, size_t n) // verifica o tamanho da mensagem com o que ele recebeu vs o que saiu (modo 3)
 {
 	uint8_t crc = 0;
 	for (size_t i = 0; i < n; i++) {
 		crc ^= d[i];
-		for (int b = 0; b < 8; b++) {
+		for (int b = 0; b < 8; b++) { // nesta parte ele faz a xor, comparacao exclusiva
 			crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x07) : (uint8_t)(crc << 1);
 		}
 	}
@@ -102,30 +107,32 @@ static uint8_t crc8(const uint8_t *d, size_t n)
 /* ------------------------------------------------------------------ */
 /* UART2 por registradores                                              */
 /* ------------------------------------------------------------------ */
-static void uart2_isr(const void *arg)
+/*
+static void uart2_isr(const void *arg) // eh uma rotina de interrupcao com base nos clocks, sendo ligado e desligado por um byte pre definido
 {
 	ARG_UNUSED(arg);
 	uint8_t s1 = UART2->S1;
 
 	if (s1 & (UART_S1_RDRF_MASK | UART_S1_OR_MASK | UART_S1_FE_MASK |
 		  UART_S1_NF_MASK | UART_S1_PF_MASK)) {
-		uint8_t c = UART2->D;          /* ler D limpa as flags */
+		uint8_t c = UART2->D;          
 		ultimo_rx_ms = k_uptime_get_32();
 		rx_contador++;
 		if (s1 & UART_S1_RDRF_MASK) {
 			k_msgq_put(&rx_q, &c, K_NO_WAIT);
 		}
 	}
-}
+} 
+*/ /* ler D limpa as flags */
 
-static void uart2_putc(uint8_t c)
+static void uart2_putc(uint8_t c) // envia o caractere (recebe um byte e envia)
 {
 	while (!(UART2->S1 & UART_S1_TDRE_MASK)) {
 	}
 	UART2->D = c;
 }
 
-static void uart2_init(uint32_t baud)
+static void uart2_init(uint32_t baud) // liga os clocks, configuracao de portas
 {
 	SIM->SCGC4 |= SIM_SCGC4_UART2_MASK;
 	SIM->SCGC5 |= SIM_SCGC5_PORTD_MASK;
@@ -157,7 +164,7 @@ static void uart2_init(uint32_t baud)
 /* ------------------------------------------------------------------ */
 /* Botão (jumper D3 -> GND)                                             */
 /* ------------------------------------------------------------------ */
-static void botao_isr(const struct device *dev, struct gpio_callback *cb, uint32_t pins)
+static void botao_isr(const struct device *dev, struct gpio_callback *cb, uint32_t pins) // botao configurado para dar um pull down e fazer o acionamento das placas
 {
 	uint32_t agora = k_uptime_get_32();
 	ARG_UNUSED(dev); ARG_UNUSED(cb); ARG_UNUSED(pins);
@@ -172,7 +179,7 @@ static void botao_isr(const struct device *dev, struct gpio_callback *cb, uint32
 /* ------------------------------------------------------------------ */
 /* LEDs                                                                 */
 /* ------------------------------------------------------------------ */
-static void atualizar_leds(bool meu_slot, uint32_t agora)
+static void atualizar_leds(bool meu_slot, uint32_t agora) //configuracao de mudanca do estado dos leds
 {
 	bool r = false, g = false, b = false;
 
@@ -194,10 +201,12 @@ static void atualizar_leds(bool meu_slot, uint32_t agora)
 	LIGA(led_azul, b);
 }
 
+// debpunce -- tempo de 300ms para acionar o botao, se nao qualquer toque poderia aciona-lo
+
 /* ------------------------------------------------------------------ */
 /* Transmissão                                                          */
 /* ------------------------------------------------------------------ */
-static size_t montar_quadro(uint8_t *q, uint32_t seq)
+static size_t montar_quadro(uint8_t *q, uint32_t seq) // ordem de empacotamento das informacoes/dados e devolve quantos bytes tem
 {
 	char texto[MAX_PAYLOAD + 1];
 	int n = snprintf(texto, sizeof(texto), "P%d #%u %04X",
@@ -222,15 +231,15 @@ static size_t montar_quadro(uint8_t *q, uint32_t seq)
 	i++;
 	q[i++] = ETX;
 
-#if TESTE_CORROMPER == 1
+#if TESTE_CORROMPER == 1 
 	if (seq % 2) {
 		q[ini] ^= 0x01;          /* muda conteúdo, tamanho continua certo */
-	}
+	} //troca um byte de dados e depois calcula o src
 #elif TESTE_CORROMPER == 2
 	if (seq % 2) {
 		memmove(&q[ini], &q[ini + 1], i - ini - 1);   /* some 1 byte */
 		i--;
-	}
+	} //apaga o primeiro byte e o quadro fica um byte menor
 #else
 	ARG_UNUSED(ini);
 #endif
@@ -243,7 +252,7 @@ static size_t montar_quadro(uint8_t *q, uint32_t seq)
 }
 
 /* 0 = enviado, -1 = colisão, -2 = canal ocupado */
-static int transmitir(const uint8_t *q, size_t n)
+static int transmitir(const uint8_t *q, size_t n) // para transmitir a mensagem captada nos testes
 {
 #if MODO >= 2
 	/* Ouvir antes de falar */
@@ -252,8 +261,10 @@ static int transmitir(const uint8_t *q, size_t n)
 	}
 #endif
 
+	// ecobot - programa do zephyr, manda mensagem pra placa e ela responde, papagaio
+
 #if ECO_NO_BARRAMENTO
-	k_msgq_purge(&rx_q);
+	k_msgq_purge(&rx_q); 
 #endif
 	uint32_t contador_antes = rx_contador;
 
@@ -282,29 +293,34 @@ static int transmitir(const uint8_t *q, size_t n)
 	return 0;
 }
 
-static uint32_t backoff(void)
+static uint32_t backoff(void) // evita que duas placas colidam no mesmo instante
 {
 	uint32_t x = k_cycle_get_32() ^ ((uint32_t)uid * 2654435761u);
 	return BACKOFF_MIN_MS + (x % (BACKOFF_MAX_MS - BACKOFF_MIN_MS));
 }
 
 /* ------------------------------------------------------------------ */
-/* Recepção (máquina de estados por byte)                               */
+/* Recepção (máquina de estados por byte)                               */ 
 /* ------------------------------------------------------------------ */
+
+// integridade
 typedef enum { P_STX, P_ORIGEM, P_TAM, P_DADOS, P_CRC, P_ETX } estado_rx_t;
 
+// para se encaixar na area da memoria, 32 + 5 de folga
 static estado_rx_t est = P_STX;
 static uint8_t rx_dados[MAX_PAYLOAD + 1];
 static uint8_t rx_n, rx_tam, rx_origem, rx_crc;
 static uint32_t ultimo_byte_ms;
 
-static void rx_reset(void)
+static void rx_reset(void) // configuracao da rx da placa
 {
 	est = P_STX;
 	rx_n = 0;
 }
 
-static void quadro_ok(uint32_t agora)
+// verificacao de erro de integridade
+
+static void quadro_ok(uint32_t agora) // verificacao se cabe e retorna se coube
 {
 	rx_dados[rx_n] = '\0';
 	printk("[RX] OK de %c: \"%s\"\n", rx_origem, rx_dados);
@@ -312,14 +328,14 @@ static void quadro_ok(uint32_t agora)
 	rx_reset();
 }
 
-static void quadro_erro(const char *motivo, uint32_t agora)
+static void quadro_erro(const char *motivo, uint32_t agora) // quando da erro
 {
 	printk("[RX] ERRO de integridade: %s\n", motivo);
 	ate_erro = agora + LED_ERRO_MS;
 	rx_reset();
 }
 
-static void rx_byte(uint8_t c, uint32_t agora)
+static void rx_byte(uint8_t c, uint32_t agora) // maquina de estados que monta o quadro recebido de byte por vez, o led pisca azul caso certo
 {
 	switch (est) {
 	case P_STX:
@@ -391,23 +407,23 @@ static void rx_byte(uint8_t c, uint32_t agora)
 /* ------------------------------------------------------------------ */
 /* Sincronismo                                                          */
 /* ------------------------------------------------------------------ */
-static void sincronizar(uint32_t agora, const char *origem)
+static void sincronizar(uint32_t agora, const char *origem) // sincronizacao das placas
 {
-	t0_ms = agora;
-	ultimo_sync_ms = agora;
-	sincronizado = true;
-	slot_anterior = -1;
-	rx_reset();
-	ate_sync = agora + LED_SYNC_MS;
+	t0_ms = agora; // o agora define o tempo
+	ultimo_sync_ms = agora; // guarda o tempo pro bloqueio de 5s
+	sincronizado = true; // forca o true
+	slot_anterior = -1; // sempre para a placa anterior
+	rx_reset(); 
+	ate_sync = agora + LED_SYNC_MS; // liga o led branco para confirmar sincronizacao
 
 	/* avisa (ou repassa) para a próxima placa */
 	uart2_putc(SYN);
-	uart2_putc(SYN);
+	uart2_putc(SYN); // envia as verificacoes do inicio
 
 	printk("[SYNC] %s (t0 = %u ms)\n", origem, (unsigned)agora);
 }
 
-static void processar_byte(uint8_t c, uint32_t agora)
+static void processar_byte(uint8_t c, uint32_t agora) // leitura dos bytes, se o esperado está ligado os dois syns chegaram e aperta o botao
 {
 	if (c == SYN && est == P_STX) {
 		if (++syn_seguidos >= 2) {
@@ -428,15 +444,16 @@ static void processar_byte(uint8_t c, uint32_t agora)
 /* ------------------------------------------------------------------ */
 /* main                                                                 */
 /* ------------------------------------------------------------------ */
-void main(void)
+void main(void) 
 {
 	if (!device_is_ready(led_verde.port) ||
 	    !device_is_ready(led_azul.port) || !device_is_ready(led_verm.port) ||
 	    !device_is_ready(botao.port)) {
 		printk("Erro: dispositivo nao pronto\n");
 		return;
-	}
+	} //verifica se os leds estao todos ok
 
+	// usando o pull up, entao desativamos pois comeca activate
 	CONFIGURA(led_verde, GPIO_OUTPUT_INACTIVE);
 	CONFIGURA(led_azul, GPIO_OUTPUT_INACTIVE);
 	CONFIGURA(led_verm, GPIO_OUTPUT_INACTIVE);
@@ -454,7 +471,7 @@ void main(void)
 	uart2_init(9600);
 
 	printk("\n=== Aula12 | placa %d de %d | MODO %d | UID %04X ===\n",
-	       PLACA_ID, NUM_PLACAS, MODO, uid);
+	       PLACA_ID, NUM_PLACAS, MODO, uid); // para todas as placas comecarem ao mesmo tempo
 	printk("Encoste o jumper do D3 no GND para sincronizar...\n");
 
 	uint32_t seq = 0, proximo_tx = 0;
@@ -463,7 +480,7 @@ void main(void)
 	while (1) {
 		uint32_t agora = k_uptime_get_32();
 		bool meu_slot = false;
-
+// comeca zerando o slot
 		if (botao_pendente) {
 			botao_pendente = false;
 			/* só aceita se o D3 continuar no GND depois de 30 ms */
@@ -474,6 +491,7 @@ void main(void)
 			}
 		}
 
+		// para comecar a sincronizacao, ve de quem eh a vez, atualiza os leds
 		if (sincronizado) {
 			uint32_t pos = (agora - t0_ms + DESVIO_MS) % CICLO_MS;
 			int slot = (int)(pos / SLOT_MS);
@@ -528,6 +546,7 @@ void main(void)
 		}
 
 		/* recepção */
+		// para quando um byte chega
 		uint8_t c;
 		if (k_msgq_get(&rx_q, &c, K_MSEC(10)) == 0) {
 			ultimo_byte_ms = k_uptime_get_32();

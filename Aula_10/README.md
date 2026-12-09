@@ -2,7 +2,7 @@
 
 Esta atividade foi feita antes da formação da dupla final, em duas duplas diferentes. As duas versões estão aqui, com os créditos, e comparamos as escolhas de projeto de cada uma.
 
-ATENÇÃO: ESTA IGUAL DA YARA E BARABARA DEVIDO AO FATO DAS DUPLAS TEREM SIDO TROCADAS E PERMANECIDO COM A MESMA ATIVIDADE 10.
+ATENÇÃO: ESTA IGUAL DA YARA E BARABARA DEVIDO AO FATO DAS DUPLAS TEREM SIDO TROCADAS E PERMANECIDO COM A MESMA ATIVIDADE 10, POREM UM MIX ENTRE BARBARA/NGRID E GIOVANNA/YARA. NÃO HOUVE PLÁGIO, APENAS MUDANÇA DE DUPLAS.
 
 | Pasta | Autoria | Repositório original |
 |---|---|---|
